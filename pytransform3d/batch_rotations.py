@@ -102,13 +102,25 @@ def angles_between_vectors(A, B):
     """
     A = np.asarray(A)
     B = np.asarray(B)
-    n_dims = A.shape[-1]
-    A_norms = np.linalg.norm(A, axis=-1)
-    B_norms = np.linalg.norm(B, axis=-1)
-    AdotB = np.einsum(
-        "ni,ni->n", A.reshape(-1, n_dims), B.reshape(-1, n_dims)
-    ).reshape(A.shape[:-1])
-    return np.arccos(np.clip(AdotB / (A_norms * B_norms), -1.0, 1.0))
+    
+    # Compute dot products along the last axis
+    dot_products = np.sum(A * B, axis=-1)
+    
+    # Compute norms
+    norm_A = np.linalg.norm(A, axis=-1)
+    norm_B = np.linalg.norm(B, axis=-1)
+    
+    # Compute cosine of angle, avoiding division by zero
+    # Use maximum with tiny to avoid division by zero
+    cos_angles = dot_products / np.maximum(norm_A * norm_B, np.finfo(float).tiny)
+    
+    # Clamp to [-1, 1] to handle numerical errors
+    cos_angles = np.clip(cos_angles, -1.0, 1.0)
+    
+    # Compute angles
+    angles = np.arccos(cos_angles)
+    
+    return angles
 
 
 def active_matrices_from_angles(basis, angles, out=None):
