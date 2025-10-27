@@ -106,26 +106,11 @@ class PointCollection3D(Artist):
         A color is represented by 3 values between 0 and 1 indicate
         representing red, green, and blue respectively.
     """
+
     def __init__(self, P, s=0.05, c=None):
-        self._points = []
-        self._P = np.zeros_like(P)
-
-        if c is not None:
-            c = np.asarray(c)
-            if c.ndim == 1:
-                c = np.tile(c, (len(P), 1))
-
-        for i in range(len(P)):
-            point = o3d.geometry.TriangleMesh.create_sphere(
-                radius=s, resolution=10)
-            if c is not None:
-                n_vertices = len(point.vertices)
-                colors = np.zeros((n_vertices, 3))
-                colors[:] = c[i]
-                point.vertex_colors = o3d.utility.Vector3dVector(colors)
-            point.compute_vertex_normals()
-            self._points.append(point)
-
+        self.s = s
+        self.c = c if c is not None else (0, 0, 0)  # default to black
+        self.spheres = []
         self.set_data(P)
 
     def set_data(self, P):
@@ -136,15 +121,31 @@ class PointCollection3D(Artist):
         P : array, shape (n_points, 3)
             Points
         """
-        P = np.copy(P)
-        for i, point, p, previous_p in zip(
-                range(len(self._P)), self._points, P, self._P):
-            if any(np.isnan(p)):
-                P[i] = previous_p
+        P = np.asarray(P)
+        
+        # Clear existing spheres
+        self.spheres = []
+        
+        # Create a sphere for each point
+        for i, point in enumerate(P):
+            sphere = o3d.geometry.TriangleMesh.create_sphere(self.s)
+            
+            # Set color
+            if hasattr(self.c[0], '__len__') and len(self.c) == len(P):
+                # Individual colors for each point
+                color = self.c[i]
             else:
-                point.translate(p - previous_p)
-
-        self._P = P
+                # Single color for all points
+                color = self.c
+            
+            if color is not None:
+                sphere.paint_uniform_color(color)
+            
+            # Translate sphere to point position
+            sphere.translate(point)
+            sphere.compute_vertex_normals()
+            
+            self.spheres.append(sphere)
 
     @property
     def geometries(self):
@@ -155,7 +156,7 @@ class PointCollection3D(Artist):
         geometries : list
             List of geometries that can be added to the visualizer.
         """
-        return self._points
+        return self.spheres
 
 
 class Vector3D(Artist):
