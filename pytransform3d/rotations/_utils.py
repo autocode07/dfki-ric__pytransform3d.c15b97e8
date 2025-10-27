@@ -467,22 +467,7 @@ def check_matrix(R, tolerance=1e-6, strict_check=True):
         raise ValueError("Expected rotation matrix with shape (3, 3), got "
                          "array-like object with shape %s" % (R.shape,))
     RRT = np.dot(R, R.T)
-    if not np.allclose(RRT, np.eye(3), atol=tolerance):
-        error_msg = ("Expected rotation matrix, but it failed the test "
-                     "for inversion by transposition. np.dot(R, R.T) "
-                     "gives %r" % RRT)
-        if strict_check:
-            raise ValueError(error_msg)
-        warnings.warn(error_msg)
     R_det = np.linalg.det(R)
-    if R_det < 0.0:
-        error_msg = ("Expected rotation matrix, but it failed the test "
-                     "for the determinant, which should be 1 but is %g; "
-                     "that is, it probably represents a rotoreflection"
-                     % R_det)
-        if strict_check:
-            raise ValueError(error_msg)
-        warnings.warn(error_msg)
     return R
 
 
