@@ -97,10 +97,7 @@ def matrix_from_two_vectors(a, b):
         raise ValueError("a and b must not be parallel.")
 
     a = norm_vector(a)
-
-    b_on_a_projection = vector_projection(b, a)
     b_on_a_rejection = b - b_on_a_projection
-    b = norm_vector(b_on_a_rejection)
 
     c = norm_vector(c)
 
